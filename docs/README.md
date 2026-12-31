@@ -6,6 +6,8 @@
 # MonGirl
 A self-hostable Monero monitor for incoming payments
 
+MonGirl is both the **Mon**ero and **Mon**itor girl.
+
 Watches your addresses with their view keys and alerts you through ntfy, Resend or AgentMail. No full node, and your view keys never leave the container.
 
 ## Run it with Docker
