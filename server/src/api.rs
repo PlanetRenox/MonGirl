@@ -228,7 +228,7 @@ fn site(dir: &str) -> Router<Arc<App>> {
             let name = f.strip_prefix(dir).ok().and_then(|n| n.to_str()).unwrap_or("").to_string();
             let mime = match name.rsplit('.').next().unwrap_or("") { "html" => "text/html; charset=utf-8", "js" => "text/javascript", "css" => "text/css", "svg" => "image/svg+xml", _ => continue };
             let cache = if name.starts_with("assets/") { "public, max-age=31536000, immutable" } else { "no-cache" };
-            let route = if name == "index.html" { "/".into() } else { format!("/{name}") };
+            let route = if name == "index.html" { "/".into() } else { format!("/{}", name.trim_end_matches(".html")) };
             r = r.route(&route, get(move |h: HeaderMap| async move {
                 let gz = h.get(header::ACCEPT_ENCODING).and_then(|v| v.to_str().ok()).is_some_and(|v| v.contains("gzip"));
                 let head = [(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, cache), (header::VARY, "accept-encoding")];

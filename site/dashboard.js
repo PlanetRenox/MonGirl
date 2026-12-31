@@ -1,27 +1,6 @@
+import {api, on, run} from './api.js'
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
-const show = id => ['front', 'app'].forEach(x => $('#' + x).hidden = x != id)
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
-
-async function api(path, method = 'GET', body) {
-  let r
-  try { r = await fetch('/api/' + path, {method, ...body && {headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}}) }
-  catch { throw Error("Can't reach MonGirl. Is it still running?") }
-  const j = await r.json().catch(() => ({}))
-  if (r.status == 401 && path != 'login') { clearInterval(timer); show('front') }
-  if (!r.ok) throw Error(j.error || `Something went wrong (${r.status}).`)
-  return j
-}
-
-// runs a form or button's work, and says how it went right next to it
-async function run(form, work, done = '') {
-  const out = form.querySelector('output'), b = [...form.querySelectorAll('button')]
-  out.className = out.value = ''
-  b.forEach(x => x.disabled = true)
-  try { await work(); out.value = done }
-  catch (e) { out.className = 'bad'; out.value = e.message }
-  finally { b.forEach(x => x.disabled = false) }
-}
-const on = (form, work, done) => form.addEventListener('submit', e => { e.preventDefault(); run(form, () => work(form.elements), done) })
 
 const ago = t => {
   const s = Math.max(0, Date.now() / 1e3 - t)
@@ -70,16 +49,7 @@ const load = async () => live(await api('state'))
 const keys = async () => fill('#keys', (await api('keys')).map(k => row(el('strong', {}, k.name), `${k.write ? 'Can make changes' : 'Read-only'} · ${k.used ? 'used ' + ago(k.used) : 'never used'}`,
   button('Delete', async () => { if (confirm(`Delete ${k.name}? Anything using it stops working.`)) { await api('keys/' + k.id, 'DELETE'); await keys() } }))))
 
-let timer
-async function open() {
-  const s = await api('state')
-  live(s); settings(s.settings); await keys(); show('app')
-  clearInterval(timer)
-  timer = setInterval(() => document.hidden || load().catch(() => {}), 10000)
-}
-
-on($('#login'), async f => { await api('login', 'POST', {username: f.username.value, password: f.password.value}); f.password.value = ''; await open() })
-$('#logout').onclick = async () => { await api('logout', 'POST').catch(() => {}); location.reload() }
+$('#logout').onclick = async () => { await api('logout', 'POST').catch(() => {}); location.replace('/') }
 on($('#add'), async f => {
   await api('addresses', 'POST', {label: f.label.value, address: f.address.value, view_key: f.view_key.value})
   $('#add').reset(); await load()
@@ -99,4 +69,12 @@ on($('#newkey'), async f => {
   for (const b of box.querySelectorAll('[data-copy]')) b.onclick = async () => { await navigator.clipboard.writeText(text[b.dataset.copy]); b.textContent = 'Copied' }
   $('#newkey').reset(); await keys()
 })
-open().catch(() => show('front'))
+try {
+  const s = await api('state')
+  live(s); settings(s.settings); await keys()
+  document.body.hidden = false
+} catch (e) {
+  // a 401 is already on its way to the login page
+  if (e.status != 401) { $('#status').className = 'bad'; $('#status').textContent = e.message; document.body.hidden = false }
+}
+setInterval(() => document.hidden || load().catch(() => {}), 10000)

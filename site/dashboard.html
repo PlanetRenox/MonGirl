@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MonGirl</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/dashboard.js"></script>
+</head>
+<body id="app" hidden>
+  <header>
+    <span class="face"><img src="../art/mongirl.svg" alt=""></span>
+    <div><h1>MonGirl</h1><p id="status" role="status"></p></div>
+    <button id="logout" class="quiet">Log out</button>
+  </header>
+
+  <section>
+    <h2>Payments</h2>
+    <ul id="payments"></ul>
+  </section>
+
+  <section>
+    <h2>Addresses</h2>
+    <ul id="addresses"></ul>
+    <form id="add">
+      <label>Name <input name="label" maxlength="60" placeholder="Donations"></label>
+      <label>Main address <input name="address" required spellcheck="false" autocomplete="off" placeholder="4..."></label>
+      <label>Private view key <input name="view_key" required spellcheck="false" autocomplete="off"></label>
+      <p>Never enter your seed or spend key. A view key can only see payments, and watching starts now.</p>
+      <button>Watch address</button> <output role="alert"></output>
+    </form>
+  </section>
+
+  <section>
+    <h2>Alerts</h2>
+    <form data-channel="ntfy"><details>
+      <summary><h3>ntfy</h3></summary>
+      <label>Topic address <input name="url" required spellcheck="false" autocomplete="off" placeholder="https://ntfy.sh/your-topic"></label>
+      <label>Access token, if it needs one <input name="token" type="password" autocomplete="off"></label>
+      <button>Save</button> <button type="button" class="quiet" data-do="test">Send test</button> <button type="button" class="quiet" data-do="off">Turn off</button> <output role="alert"></output>
+    </details></form>
+    <form data-channel="resend"><details>
+      <summary><h3>Resend</h3></summary>
+      <label>API key <input name="key" type="password" required autocomplete="off"></label>
+      <label>From <input name="from" required placeholder="alerts@your-domain.com"></label>
+      <label>To <input name="to" required placeholder="you@example.com"></label>
+      <button>Save</button> <button type="button" class="quiet" data-do="test">Send test</button> <button type="button" class="quiet" data-do="off">Turn off</button> <output role="alert"></output>
+    </details></form>
+    <form data-channel="agentmail"><details>
+      <summary><h3>AgentMail</h3></summary>
+      <label>API key <input name="key" type="password" required autocomplete="off"></label>
+      <label>Send from inbox <input name="inbox" required placeholder="alerts@agentmail.to"></label>
+      <label>To <input name="to" required placeholder="you@example.com"></label>
+      <button>Save</button> <button type="button" class="quiet" data-do="test">Send test</button> <button type="button" class="quiet" data-do="off">Turn off</button> <output role="alert"></output>
+    </details></form>
+  </section>
+
+  <section>
+    <h2>Checking</h2>
+    <form id="checking">
+      <label>Check for payments every
+        <select name="interval"><option value="60">minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="1800">30 minutes</option><option value="3600">hour</option><option value="21600">6 hours</option><option value="86400">day</option></select></label>
+      <label class="tick"><input name="details" type="checkbox"> Put the amount and transaction ID in alerts</label>
+      <label>Monero nodes, one per line <textarea name="nodes" rows="3" spellcheck="false" required></textarea></label>
+      <ul id="nodes"></ul>
+      <button>Save</button> <output role="alert"></output>
+    </form>
+  </section>
+
+  <section>
+    <h2>API keys</h2>
+    <p>Let an AI or a script read your settings and payments, or change them. <a href="/api.md">How the API works</a></p>
+    <ul id="keys"></ul>
+    <div id="fresh" hidden>
+      <p>Copy this key now. It won't be shown again.</p>
+      <code></code>
+      <button type="button" data-copy="key">Copy key</button> <button type="button" class="quiet" data-copy="ai">Copy instructions for an AI</button>
+    </div>
+    <form id="newkey">
+      <label>Name <input name="name" maxlength="60" placeholder="My assistant"></label>
+      <label class="tick"><input name="write" type="checkbox"> Can change settings, addresses and alerts</label>
+      <button>Create key</button> <output role="alert"></output>
+    </form>
+  </section>
+</body>
+</html>
