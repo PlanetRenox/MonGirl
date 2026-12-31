@@ -19,14 +19,14 @@ const fill = (id, rows, none) => $(id).replaceChildren(...rows.length ? rows : n
 function live({status: s, addresses, payments}) {
   const n = x => x?.toLocaleString('en')
   $('#status').className = s.error ? 'bad' : ''
-  $('#status').textContent = s.error ? s.error : !addresses.length ? 'Add an address to start watching.' : !s.checked || !s.height ? 'Connecting to the Monero network…'
+  $('#status').textContent = s.error ? s.error : !addresses.length ? 'Add a wallet to start watching.' : !s.checked || !s.height ? 'Connecting to the Monero network…'
     : s.height < s.tip ? `Catching up: block ${n(s.height)} of ${n(s.tip)}` : `Watching. Block ${n(s.height)}, checked ${ago(s.checked)}`
   fill('#payments', payments.map(p => {
-    const r = row(el('strong', {}, p.xmr + ' XMR'), `${p.label} · ${ago(p.time)} · block ${n(p.height)}${p.alerts_waiting.length ? ' · alert still sending' : ''}`, button('Copy ID', async b => { await navigator.clipboard.writeText(p.tx); b.textContent = 'Copied' }))
+    const r = row(el('strong', {}, p.xmr + ' XMR'), `${p.label}, ${p.subaddress ? 'subaddress ' + p.subaddress.join('/') : 'main address'} · ${ago(p.time)} · block ${n(p.height)}${p.alerts_waiting.length ? ' · alert still sending' : ''}`, button('Copy ID', async b => { await navigator.clipboard.writeText(p.tx); b.textContent = 'Copied' }))
     if (p.warning) r.firstChild.append(el('small', {className: 'bad'}, p.warning))
     return r
   }), 'No payments yet.')
-  fill('#addresses', addresses.map(a => row(el('strong', {}, a.label), `${short(a.address)}${a.since ? ` · since block ${n(a.since)}` : ''}`,
+  fill('#addresses', addresses.map(a => row(el('strong', {}, a.label), `${short(a.address)} and its subaddresses${a.since ? ` · since block ${n(a.since)}` : ''}`,
     button('Rename', async () => { const label = prompt('New name', a.label); if (label) { await api('addresses/' + a.id, 'PATCH', {label}); await load() } }),
     button('Remove', async () => { if (confirm(`Stop watching ${a.label}? Its payment history here goes too.`)) { await api('addresses/' + a.id, 'DELETE'); await load() } }))))
   fill('#nodes', s.nodes.map(x => el('li', {className: x.error ? 'bad' : ''}, `${x.url.replace(/^https?:\/\//, '')}: ${x.error || 'block ' + n(x.height)}`)))
