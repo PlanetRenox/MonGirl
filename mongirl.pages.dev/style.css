@@ -1,0 +1,13 @@
+* { margin: 0; box-sizing: border-box }
+:root { color-scheme: light }
+/* she rises from the bottom edge, cropped at the waist (424 x 419 units of the art, from the top) */
+body { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: #fff; color: #0d1536; font: 1rem/1.5 system-ui, sans-serif; text-align: center }
+header { padding: clamp(24px, 5dvh, 56px) 20px 12px }
+h1 { font-size: clamp(2.75rem, 7vw, 4.25rem); font-weight: 800; letter-spacing: -.035em; line-height: 1 }
+p { margin: 12px auto 18px; font-size: clamp(1rem, 2.4vw, 1.25rem); color: #46507a; text-wrap: balance }
+a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 9px 22px; border-radius: 8px; background: #0d1536; color: #fff; font-weight: 600; text-decoration: none }
+a:hover { background: #26326a }
+a:focus-visible { outline: 3px solid #35d4f4; outline-offset: 2px }
+a svg { width: 22px; fill: #fff }
+main { container-type: size; min-height: min(98vw, 340px); display: grid; place-items: end center; overflow: hidden }
+img { display: block; width: min(100cqw, 101cqh); aspect-ratio: 424/419; object-fit: cover; object-position: top }
