@@ -22,13 +22,13 @@
 
   <section>
     <h2>Wallets</h2>
-    <p>Add a wallet once and all of this is watched: its main address (starts with 4) and its subaddresses (start with 8), up to the first 200 in each of its first 5 accounts. A wallet with a different seed needs its own entry.</p>
+    <p>Subaddresses are watched automatically.</p>
     <ul id="addresses"></ul>
     <form id="add">
       <label>Name <input name="label" maxlength="60" placeholder="My wallet"></label>
       <label>Main address <input name="address" required spellcheck="false" autocomplete="off" placeholder="4..."></label>
       <label>Private view key <input name="view_key" required spellcheck="false" autocomplete="off"></label>
-      <p>Your wallet app shows both, usually under Keys. The view key can see payments but never spend. Don't enter your seed or spend key. Watching starts now, not in the past.</p>
+      <p>The view key can only see payments, never spend them.</p>
       <button>Watch wallet</button> <output role="alert"></output>
     </form>
   </section>

@@ -26,7 +26,7 @@ function live({status: s, addresses, payments}) {
     if (p.warning) r.firstChild.append(el('small', {className: 'bad'}, p.warning))
     return r
   }), 'No payments yet.')
-  fill('#addresses', addresses.map(a => row(el('strong', {}, a.label), `${short(a.address)} and its subaddresses${a.since ? ` · since block ${n(a.since)}` : ''}`,
+  fill('#addresses', addresses.map(a => row(el('strong', {}, a.label), `${short(a.address)}${a.since ? ` · since block ${n(a.since)}` : ''}`,
     button('Rename', async () => { const label = prompt('New name', a.label); if (label) { await api('addresses/' + a.id, 'PATCH', {label}); await load() } }),
     button('Remove', async () => { if (confirm(`Stop watching ${a.label}? Its payment history here goes too.`)) { await api('addresses/' + a.id, 'DELETE'); await load() } }))))
   fill('#nodes', s.nodes.map(x => el('li', {className: x.error ? 'bad' : ''}, `${x.url.replace(/^https?:\/\//, '')}: ${x.error || 'block ' + n(x.height)}`)))
