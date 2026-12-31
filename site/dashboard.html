@@ -63,6 +63,7 @@
       <label>Check for payments every
         <select name="interval"><option value="60">minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="1800">30 minutes</option><option value="3600">hour</option><option value="21600">6 hours</option><option value="86400">day</option></select></label>
       <label class="tick"><input name="details" type="checkbox"> Put the amount and transaction ID in alerts</label>
+      <label>Ignore payments smaller than, in XMR <input name="minimum" inputmode="decimal" required></label>
       <label>Monero nodes, one per line <textarea name="nodes" rows="3" spellcheck="false" required></textarea></label>
       <ul id="nodes"></ul>
       <button>Save</button> <output role="alert"></output>

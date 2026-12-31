@@ -43,6 +43,7 @@ function settings(s) {
   if (![...f.interval.options].some(o => o.value == s.interval)) f.interval.add(new Option(s.interval + ' seconds', s.interval))
   f.interval.value = s.interval
   f.details.checked = s.details
+  f.minimum.value = s.minimum
   f.nodes.value = s.nodes.join('\n')
 }
 const load = async () => live(await api('state'))
@@ -60,7 +61,7 @@ for (const f of $$('[data-channel]')) {
   f.querySelector('[data-do=test]').onclick = () => run(f, () => api('test/' + c, 'POST'), 'Sent. Check that it arrived.')
   f.querySelector('[data-do=off]').onclick = () => run(f, () => patch(null), 'Turned off.')
 }
-on($('#checking'), async f => { settings(await api('settings', 'PATCH', {interval: +f.interval.value, details: f.details.checked, nodes: f.nodes.value.split('\n').filter(n => n.trim())})) }, 'Saved.')
+on($('#checking'), async f => { settings(await api('settings', 'PATCH', {interval: +f.interval.value, details: f.details.checked, minimum: f.minimum.value, nodes: f.nodes.value.split('\n').filter(n => n.trim())})) }, 'Saved.')
 on($('#newkey'), async f => {
   const k = await api('keys', 'POST', {name: f.name.value, write: f.write.checked}), box = $('#fresh')
   box.querySelector('code').textContent = k.key

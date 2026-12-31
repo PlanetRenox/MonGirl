@@ -15,6 +15,7 @@
       <input name="username" aria-label="Username" placeholder="Username" autocomplete="username" required>
       <input name="password" aria-label="Password" placeholder="Password" type="password" autocomplete="current-password" required>
       <button>Log in</button>
+      <altcha-widget challenge="/api/challenge" auto="onload" workers="4" configuration='{"humanInteractionSignature":false,"minDuration":0}'></altcha-widget>
       <output role="alert"></output>
     </form>
   </header>

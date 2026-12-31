@@ -17,14 +17,20 @@ pub struct Settings {
     pub nodes: Vec<String>,
     /// put the amount and transaction ID in alerts
     pub details: bool,
+    /// ignore payments below this many piconero
+    #[serde(default)]
+    pub minimum: u64,
+    /// servers an API key chose, which may never be on a private network
+    #[serde(default)]
+    pub guarded: Vec<String>,
     pub resend: Option<Resend>,
     pub agentmail: Option<AgentMail>,
     pub ntfy: Option<Ntfy>,
 }
 impl Default for Settings {
     fn default() -> Self {
-        let nodes = ["https://xmr-node.cakewallet.com:18081", "https://node.sethforprivacy.com"].map(String::from).into();
-        Self { interval: 120, nodes, details: false, resend: None, agentmail: None, ntfy: None }
+        let nodes = ["https://xmr-node.cakewallet.com:18081", "https://node.sethforprivacy.com", "https://node.monerodevs.org:18089"].map(String::from).into();
+        Self { interval: 120, nodes, details: false, minimum: 0, guarded: vec![], resend: None, agentmail: None, ntfy: None }
     }
 }
 impl Settings {
@@ -61,6 +67,15 @@ pub struct Payment {
     /// channels that still have to be told
     pub pending: Vec<String>,
     pub tries: u32,
+    /// when it was last sent
+    #[serde(default)]
+    pub tried: u64,
+    /// its block was replaced and it hasn't come back yet
+    #[serde(default)]
+    pub gone: bool,
+    /// it was gone for long enough to say so
+    #[serde(default)]
+    pub cancelled: bool,
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct ApiKey { pub id: String, pub name: String, pub hash: String, pub write: bool, pub created: u64, pub used: Option<u64> }
@@ -73,6 +88,9 @@ pub struct State {
     pub keys: Vec<ApiKey>,
     /// recent (height, hash) pairs, newest last: where we are, and how we notice a reorg
     pub chain: Vec<(u64, String)>,
+    /// time of the newest block we've read
+    #[serde(default)]
+    pub newest: u64,
 }
 
 pub struct Store { path: PathBuf, salt: [u8; 16], key: [u8; 32] }
@@ -142,5 +160,11 @@ mod tests {
         store.save(&state).unwrap();
         assert_eq!(Store::load(path.clone(), "second password", None).unwrap().1.settings.interval, 777);
         fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn opens_files_from_older_versions() {
+        let old = r#"{"settings":{"interval":300,"nodes":["https://a.example"],"details":true,"resend":null,"agentmail":null,"ntfy":null},"addresses":[],"payments":[{"id":"1","address_id":"a","label":"L","tx":"t","amount":5,"height":9,"time":1,"subaddress":[0,1],"warning":null,"keys":[],"pending":["ntfy"],"tries":2}],"keys":[],"chain":[[9,"ab"]]}"#;
+        let s: State = serde_json::from_str(old).unwrap();
+        assert_eq!((s.settings.interval, s.settings.minimum, s.payments[0].amount, s.payments[0].gone), (300, 0, 5, false));
     }
 }

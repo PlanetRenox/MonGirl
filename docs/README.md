@@ -32,7 +32,7 @@ You need a server with ports 80 and 443 free, and a domain.
 
 ```sh
 docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
-  -e USERNAME=you -e PASSWORD=at-least-12-characters planetrenox/mongirl:0.1.4
+  -e USERNAME=you -e PASSWORD=at-least-12-characters planetrenox/mongirl:0.1.5
 ```
 
 ## Run it with Dokploy
@@ -42,11 +42,15 @@ docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
    ```yaml
    services:
      mongirl:
-       image: planetrenox/mongirl:0.1.4
+       image: planetrenox/mongirl:0.1.5
        restart: unless-stopped
        env_file: .env
        environment: ["PORT=27483"]
        volumes: ["data:/data"]
+       read_only: true
+       cap_drop: [ALL]
+       security_opt: ["no-new-privileges:true"]
+       mem_limit: 128m
    volumes:
      data:
    ```
@@ -64,7 +68,9 @@ docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
 - Your settings are encrypted with `PASSWORD`. To change it, set the new one and put the old one in `OLD_PASSWORD` for one start.
 - When you send from a watched wallet, the change that comes back can show up as a payment.
 - Add your main address and private view key. Subaddresses are watched automatically: the first 200 in each of the first 5 accounts.
-- Nodes only see your server's IP address and that it downloads blocks. Two are compared, so one can't mislead you alone.
+- Nodes only see your server's IP address and that it downloads blocks. Payments count once two nodes have the same block, so one bad node can't fake or hide them. It can slow checking down, and you're told if checking stops. If you set a single node, it's trusted alone, so use your own.
+- Alerts come after one confirmation. If a payment later drops out of the blockchain, you're told. Check your wallet before sending anything valuable.
+- Logging in needs HTTPS or http://localhost. [ALTCHA](https://altcha.org) runs on the login page, from your own server, and gets harder when someone keeps guessing. A long random password still matters most.
 - `PORT` and `DATA_DIR` can be changed. Bind mounts have to be writable by user 65532.
 
 [API for scripts and AI](API.md)

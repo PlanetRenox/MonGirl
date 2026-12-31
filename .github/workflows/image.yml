@@ -15,6 +15,11 @@ jobs:
           TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
           i=planetrenox/mongirl:${GITHUB_REF_NAME#v}
+          # only a clear "not found" means this version is free
+          s=$(curl -s -o /dev/null -w "%{http_code}" "https://hub.docker.com/v2/repositories/${i%:*}/tags/${i#*:}/")
+          [ "$s" = 404 ] || { echo "$i is already published, or Docker Hub did not answer ($s)"; exit 1; }
+          rust=$(sed -n 's/^FROM \(rust:.*\) AS server$/\1/p' Dockerfile)
+          docker run --rm -v "$PWD:/src" -w /src/server "$rust" cargo test --locked
           docker build -t "$i" .
           docker run -d --name smoke --read-only -e USERNAME=ci -e PASSWORD=only-for-this-check "$i"
           sleep 2; docker exec smoke /mongirl health

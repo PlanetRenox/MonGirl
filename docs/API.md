@@ -5,7 +5,8 @@ MonGirl watches Monero addresses for incoming payments. This API reads and chang
 Send your key with every request: `Authorization: Bearer mg_...`
 Bodies and answers are JSON. Errors look like `{"error": "what went wrong"}`.
 A read-only key can use every `GET`. The rest needs a key with write access.
-View keys and service keys can be written but are never shown again.
+View keys and service keys can be written but are never shown again. A read-only key also can't see the ntfy topic.
+A key with write access can change what you're told, for example by switching nodes, so only give one to something you trust. It can't use servers on a private network or manage API keys.
 
 | Request | What it does |
 |---|---|
@@ -23,7 +24,8 @@ View keys and service keys can be written but are never shown again.
 {
   "interval": 120,
   "details": false,
-  "nodes": ["https://xmr-node.cakewallet.com:18081", "https://node.sethforprivacy.com"],
+  "minimum": "0",
+  "nodes": ["https://xmr-node.cakewallet.com:18081", "https://node.sethforprivacy.com", "https://node.monerodevs.org:18089"],
   "resend": {"key": "re_...", "from": "MonGirl <alerts@example.com>", "to": "me@example.com"},
   "agentmail": {"key": "am_...", "inbox": "alerts@agentmail.to", "to": "me@example.com"},
   "ntfy": {"url": "https://ntfy.sh/your-topic", "token": ""}
@@ -32,8 +34,9 @@ View keys and service keys can be written but are never shown again.
 
 - `interval`: seconds between checks, 30 to 86400.
 - `details`: puts the amount and transaction ID in alerts.
-- `nodes`: 1 to 5 Monero nodes, tried in order and compared with each other.
-- `resend`, `agentmail`, `ntfy`: send `null` to turn one off. Leave a key out to keep the saved one.
+- `minimum`: payments below this many XMR are ignored.
+- `nodes`: 1 to 5 Monero nodes on different servers. Payments count once two agree. A single node is trusted alone.
+- `resend`, `agentmail`, `ntfy`: send `null` to turn one off. Leave a key out to keep the saved one. If you change the ntfy server, send its token again.
 
 ## Addresses
 
