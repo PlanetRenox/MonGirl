@@ -1,11 +1,10 @@
-# Pushing a tag like v0.1.0 publishes ghcr.io/planetrenox/mongirl:0.1.0
+# Pushing a tag like v0.1.0 publishes planetrenox/mongirl:0.1.0 on Docker Hub
 name: image
 on:
   push:
     tags: ["v*"]
 permissions:
   contents: read
-  packages: write
 jobs:
   image:
     runs-on: ubuntu-24.04
@@ -13,13 +12,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - env:
-          TOKEN: ${{ github.token }}
-          ACTOR: ${{ github.actor }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: |
-          i=ghcr.io/planetrenox/mongirl:${GITHUB_REF_NAME#v}
+          i=planetrenox/mongirl:${GITHUB_REF_NAME#v}
           docker build -t "$i" .
           docker run -d --name smoke --read-only -e USERNAME=ci -e PASSWORD=only-for-this-check "$i"
           sleep 2; docker exec smoke /mongirl health
-          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          echo "$TOKEN" | docker login -u planetrenox --password-stdin
           docker push "$i"
           docker image inspect "$i" --format '{{.RepoDigests}} {{.Size}}'
