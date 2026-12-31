@@ -18,7 +18,7 @@ PASSWORD=at-least-12-characters
 
 ```sh
 docker run -d --name mongirl --restart unless-stopped -p 127.0.0.1:8080:8080 -v mongirl:/data \
-  -e USERNAME=you -e PASSWORD=at-least-12-characters planetrenox/mongirl:0.1.3
+  -e USERNAME=you -e PASSWORD=at-least-12-characters planetrenox/mongirl:0.1.4
 ```
 
 Put HTTPS in front of it if you open it to the internet.
