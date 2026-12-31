@@ -40,6 +40,7 @@ docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
        image: planetrenox/mongirl:0.1.4
        restart: unless-stopped
        env_file: .env
+       environment: ["PORT=27483"]
        volumes: ["data:/data"]
    volumes:
      data:
@@ -49,7 +50,7 @@ docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
    USERNAME=you
    PASSWORD=at-least-12-characters
    ```
-4. In **Domains**, add your domain with service `mongirl`, port `8080`, HTTPS on and **Let's Encrypt**.
+4. In **Domains**, add your domain with service `mongirl`, port `27483`, HTTPS on and **Let's Encrypt**.
 5. Press **Deploy**, then open your domain.
 
 ## Good to know
