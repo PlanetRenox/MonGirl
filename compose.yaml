@@ -1,7 +1,7 @@
 # Put USERNAME and PASSWORD (12+ characters) in .env, or in Dokploy's Environment tab.
 services:
   mongirl:
-    image: planetrenox/mongirl:0.1.4@sha256:42b52017822a39f29e8f818f0e597e0dec209c9fd0ecff7693736853fa9888cd
+    image: planetrenox/mongirl:0.1.4
     restart: unless-stopped
     env_file: .env
     expose: ["8080"]

@@ -5,23 +5,52 @@ A self-hostable Monero monitor for incoming payments
 
 Watches your addresses with their view keys and alerts you through ntfy, Resend or AgentMail. No full node, and your view keys never leave the container.
 
-## Run it
+## Run it with Docker
 
-**Dokploy:** create a Compose service from this repo with `./compose.yaml`, put these in the Environment tab, add a domain on port `8080`, and deploy.
+You need a server with ports 80 and 443 free, and a domain.
 
-```
-USERNAME=you
-PASSWORD=at-least-12-characters
-```
+1. In your domain's DNS, add an `A` record that points to your server's IP address.
+2. Download the [example](../examples/compose.yaml):
+   ```sh
+   mkdir mongirl && cd mongirl
+   curl -O https://raw.githubusercontent.com/PlanetRenox/MonGirl/main/examples/compose.yaml
+   ```
+3. Next to it, create a file named `.env`:
+   ```
+   DOMAIN=mongirl.example.com
+   USERNAME=you
+   PASSWORD=at-least-12-characters
+   ```
+4. Start it with `docker compose up -d`, then open your domain. HTTPS is set up for you.
 
-**Docker:**
+**Just trying it?** No domain needed. Run this and open http://localhost:8080:
 
 ```sh
-docker run -d --name mongirl --restart unless-stopped -p 127.0.0.1:8080:8080 -v mongirl:/data \
+docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
   -e USERNAME=you -e PASSWORD=at-least-12-characters planetrenox/mongirl:0.1.4
 ```
 
-Put HTTPS in front of it if you open it to the internet.
+## Run it with Dokploy
+
+1. In your domain's DNS, add an `A` record that points to your Dokploy server's IP address.
+2. Create a **Compose** service, choose **Raw**, and paste:
+   ```yaml
+   services:
+     mongirl:
+       image: planetrenox/mongirl:0.1.4
+       restart: unless-stopped
+       env_file: .env
+       volumes: ["data:/data"]
+   volumes:
+     data:
+   ```
+3. In **Environment**, add:
+   ```
+   USERNAME=you
+   PASSWORD=at-least-12-characters
+   ```
+4. In **Domains**, add your domain with service `mongirl`, port `8080`, HTTPS on and **Let's Encrypt**.
+5. Press **Deploy**, then open your domain.
 
 ## Good to know
 
