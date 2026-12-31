@@ -1,0 +1,8 @@
+*
+!art/mongirl.svg
+!docs/API.md
+!server
+!site
+server/target
+site/dist
+site/node_modules

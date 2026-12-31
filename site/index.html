@@ -7,13 +7,99 @@
   <meta name="description" content="A self-hostable Monero monitor for incoming payments">
   <link rel="icon" href="/favicon.svg">
   <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/main.js"></script>
 </head>
 <body>
-  <header>
-    <h1>MonGirl</h1>
-    <p>A self-hostable Monero monitor for incoming payments</p>
-    <a href="https://github.com/PlanetRenox/MonGirl" aria-label="GitHub repository"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
-  </header>
-  <main><img src="../art/mongirl.svg" alt="MonGirl smiling and waving"></main>
+  <div id="front" hidden>
+    <header>
+      <h1>MonGirl</h1>
+      <p>A self-hostable Monero monitor for incoming payments</p>
+      <form id="login">
+        <input name="username" aria-label="Username" placeholder="Username" autocomplete="username" required>
+        <input name="password" aria-label="Password" placeholder="Password" type="password" autocomplete="current-password" required>
+        <button>Log in</button>
+        <a class="repo" href="https://github.com/PlanetRenox/MonGirl" aria-label="GitHub repository"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+        <output role="alert"></output>
+      </form>
+    </header>
+    <main><img src="../art/mongirl.svg" alt="MonGirl smiling and waving"></main>
+  </div>
+
+  <div id="app" hidden>
+    <header>
+      <span class="face"><img src="../art/mongirl.svg" alt=""></span>
+      <div><h1>MonGirl</h1><p id="status" role="status"></p></div>
+      <button id="logout" class="quiet">Log out</button>
+    </header>
+
+    <section>
+      <h2>Payments</h2>
+      <ul id="payments"></ul>
+    </section>
+
+    <section>
+      <h2>Addresses</h2>
+      <ul id="addresses"></ul>
+      <form id="add">
+        <label>Name <input name="label" maxlength="60" placeholder="Donations"></label>
+        <label>Main address <input name="address" required spellcheck="false" autocomplete="off" placeholder="4..."></label>
+        <label>Private view key <input name="view_key" required spellcheck="false" autocomplete="off"></label>
+        <p>Never enter your seed or spend key. A view key can only see payments, and watching starts now.</p>
+        <button>Watch address</button> <output role="alert"></output>
+      </form>
+    </section>
+
+    <section>
+      <h2>Alerts</h2>
+      <form data-channel="ntfy"><details>
+        <summary><h3>ntfy</h3></summary>
+        <label>Topic address <input name="url" required spellcheck="false" autocomplete="off" placeholder="https://ntfy.sh/your-topic"></label>
+        <label>Access token, if it needs one <input name="token" type="password" autocomplete="off"></label>
+        <button>Save</button> <button type="button" class="quiet" data-do="test">Send test</button> <button type="button" class="quiet" data-do="off">Turn off</button> <output role="alert"></output>
+      </details></form>
+      <form data-channel="resend"><details>
+        <summary><h3>Resend</h3></summary>
+        <label>API key <input name="key" type="password" required autocomplete="off"></label>
+        <label>From <input name="from" required placeholder="alerts@your-domain.com"></label>
+        <label>To <input name="to" required placeholder="you@example.com"></label>
+        <button>Save</button> <button type="button" class="quiet" data-do="test">Send test</button> <button type="button" class="quiet" data-do="off">Turn off</button> <output role="alert"></output>
+      </details></form>
+      <form data-channel="agentmail"><details>
+        <summary><h3>AgentMail</h3></summary>
+        <label>API key <input name="key" type="password" required autocomplete="off"></label>
+        <label>Send from inbox <input name="inbox" required placeholder="alerts@agentmail.to"></label>
+        <label>To <input name="to" required placeholder="you@example.com"></label>
+        <button>Save</button> <button type="button" class="quiet" data-do="test">Send test</button> <button type="button" class="quiet" data-do="off">Turn off</button> <output role="alert"></output>
+      </details></form>
+    </section>
+
+    <section>
+      <h2>Checking</h2>
+      <form id="checking">
+        <label>Check for payments every
+          <select name="interval"><option value="60">minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="1800">30 minutes</option><option value="3600">hour</option><option value="21600">6 hours</option><option value="86400">day</option></select></label>
+        <label class="tick"><input name="details" type="checkbox"> Put the amount and transaction ID in alerts</label>
+        <label>Monero nodes, one per line <textarea name="nodes" rows="3" spellcheck="false" required></textarea></label>
+        <ul id="nodes"></ul>
+        <button>Save</button> <output role="alert"></output>
+      </form>
+    </section>
+
+    <section>
+      <h2>API keys</h2>
+      <p>Let an AI or a script read your settings and payments, or change them. <a href="/api.md">How the API works</a></p>
+      <ul id="keys"></ul>
+      <div id="fresh" hidden>
+        <p>Copy this key now. It won't be shown again.</p>
+        <code></code>
+        <button type="button" data-copy="key">Copy key</button> <button type="button" class="quiet" data-copy="ai">Copy instructions for an AI</button>
+      </div>
+      <form id="newkey">
+        <label>Name <input name="name" maxlength="60" placeholder="My assistant"></label>
+        <label class="tick"><input name="write" type="checkbox"> Can change settings, addresses and alerts</label>
+        <button>Create key</button> <output role="alert"></output>
+      </form>
+    </section>
+  </div>
 </body>
 </html>

@@ -1,0 +1,14 @@
+# Put USERNAME and PASSWORD (12+ characters) in .env, or in Dokploy's Environment tab.
+services:
+  mongirl:
+    image: ghcr.io/planetrenox/mongirl:0.1.0
+    restart: unless-stopped
+    env_file: .env
+    expose: ["8080"]
+    volumes: ["data:/data"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+volumes:
+  data:
