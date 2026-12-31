@@ -5,7 +5,7 @@
 #   PASSWORD=at-least-12-characters
 services:
   mongirl:
-    image: planetrenox/mongirl:0.1.5
+    image: planetrenox/mongirl:0.1.6
     restart: unless-stopped
     env_file: .env
     volumes: ["data:/data"]
