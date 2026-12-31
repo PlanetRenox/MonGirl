@@ -18,8 +18,8 @@ jobs:
         run: |
           i=ghcr.io/planetrenox/mongirl:${GITHUB_REF_NAME#v}
           docker build -t "$i" .
-          docker run -d --name t --read-only -e USERNAME=ci -e PASSWORD=only-for-this-check "$i"
-          sleep 2; docker exec t /mongirl health
+          docker run -d --name smoke --read-only -e USERNAME=ci -e PASSWORD=only-for-this-check "$i"
+          sleep 2; docker exec smoke /mongirl health
           echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
           docker push "$i"
           docker image inspect "$i" --format '{{.RepoDigests}} {{.Size}}'
