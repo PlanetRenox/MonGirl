@@ -1,4 +1,7 @@
-<p align="center"><img src="../art/mongirl.svg" alt="MonGirl" height="720"></p>
+<table>
+<tr><td width="50%"><img src="screenshots/front-page.png" alt="Front page"></td><td width="50%"><img src="screenshots/payments.png" alt="Payments and wallets"></td></tr>
+<tr><td width="50%"><img src="screenshots/alerts.png" alt="Alert settings for ntfy and email"></td><td width="50%"><img src="screenshots/api-keys.png" alt="API keys"></td></tr>
+</table>
 
 # MonGirl
 A self-hostable Monero monitor for incoming payments
@@ -71,3 +74,5 @@ cd server && USERNAME=me PASSWORD=development-only DATA_DIR=/tmp cargo run
 cd site && npm ci && npm run dev
 cargo test -- --include-ignored   # in server/, also checks real donations on the network
 ```
+
+<p align="center"><img src="../art/mongirl.svg" alt="MonGirl" height="720"></p>
