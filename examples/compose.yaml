@@ -1,7 +1,7 @@
 # MonGirl on your own domain, with HTTPS set up for you.
 # Put these in a file named .env next to this one:
 #   DOMAIN=mongirl.example.com
-#   USERNAME=you
+#   USERNAME=pick-your-username
 #   PASSWORD=at-least-12-characters
 services:
   mongirl:
