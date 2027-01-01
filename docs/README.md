@@ -56,7 +56,7 @@ docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
    ```
 3. In **Environment**, add:
    ```
-   USERNAME=you
+   USERNAME=pick-your-username
    PASSWORD=at-least-12-characters
    ```
 4. In **Domains**, add your domain with service `mongirl`, port `27483`, HTTPS on and **Let's Encrypt**.
