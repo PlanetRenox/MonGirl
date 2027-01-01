@@ -32,7 +32,7 @@ You need a server with ports 80 and 443 free, and a domain.
 
 ```sh
 docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
-  -e USERNAME=pick-your-username -e PASSWORD=at-least-12-characters planetrenox/mongirl:0.1.7
+  -e USERNAME=pick-your-username -e PASSWORD=at-least-12-characters planetrenox/mongirl:0.1.8
 ```
 
 ## Run it with Dokploy
@@ -42,7 +42,7 @@ docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
    ```yaml
    services:
      mongirl:
-       image: planetrenox/mongirl:0.1.7
+       image: planetrenox/mongirl:0.1.8
        restart: unless-stopped
        env_file: .env
        environment: ["PORT=27483"]
