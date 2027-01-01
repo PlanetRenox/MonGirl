@@ -23,7 +23,7 @@ You need a server with ports 80 and 443 free, and a domain.
 3. Next to it, create a file named `.env`:
    ```
    DOMAIN=mongirl.example.com
-   USERNAME=you
+   USERNAME=pick-your-username
    PASSWORD=at-least-12-characters
    ```
 4. Start it with `docker compose up -d`, then open your domain. HTTPS is set up for you.
@@ -32,7 +32,7 @@ You need a server with ports 80 and 443 free, and a domain.
 
 ```sh
 docker run -d --name mongirl -p 127.0.0.1:8080:8080 -v mongirl:/data \
-  -e USERNAME=you -e PASSWORD=at-least-12-characters planetrenox/mongirl:0.1.7
+  -e USERNAME=pick-your-username -e PASSWORD=at-least-12-characters planetrenox/mongirl:0.1.7
 ```
 
 ## Run it with Dokploy
